@@ -59,22 +59,7 @@ struct vector : public base<T_Type>
 		if(removeIndex > this->_size)
 			return;
 
-	try_remove:
-		const uint64_t val = this->_state.fetch_sub(1);
-		const BaseState* pState = (BaseState*)&val;
-		const uint32_t moveIndex = pState->_end - 1;
-
-		Info* pMoveInfo = &_info[moveIndex];
-		if(pMoveInfo->_removed)
-			goto try_remove;
-
-		this->_vec[removeIndex] = this->_vec[moveIndex];
-
-		Info* pInfo = &_info[removeIndex];
-		*pInfo = *pMoveInfo;
-	
-		if(pInfo->_pIndex)
-			*pInfo->_pIndex = removeIndex;
+		replace(removeIndex);
 	}
 
 	bool compress()
@@ -86,23 +71,7 @@ struct vector : public base<T_Type>
 		if(removeIndex > this->_size)
 			return true;
 
-	try_remove:
-		const uint64_t val = this->_state.fetch_sub(1);
-		const BaseState* pState = (BaseState*)&val;
-		const uint32_t moveIndex = pState->_end - 1;
-
-		Info* pMoveInfo = &_info[moveIndex];
-		if(pMoveInfo->_removed)
-			goto try_remove;
-
-		this->_vec[removeIndex] = this->_vec[moveIndex];
-
-		Info* pInfo = &_info[removeIndex];
-		*pInfo = *pMoveInfo;
-
-		if(pInfo->_pIndex)
-			*pInfo->_pIndex = removeIndex;
-
+		replace(removeIndex);
 		return true;
 	}
 
@@ -124,6 +93,26 @@ struct vector : public base<T_Type>
 	}
 
 protected:
+	void replace(const uint32_t removeIndex)
+	{
+	try_remove:
+		const uint64_t val = this->_state.fetch_sub(1);
+		const BaseState* pState = (BaseState*)&val;
+		const uint32_t moveIndex = pState->_end - 1;
+
+		Info* pMoveInfo = &_info[moveIndex];
+		if(pMoveInfo->_removed)
+			goto try_remove;
+
+		this->_vec[removeIndex] = this->_vec[moveIndex];
+
+		Info* pInfo = &_info[removeIndex];
+		*pInfo = *pMoveInfo;
+
+		if(pInfo->_pIndex)
+			*pInfo->_pIndex = removeIndex;
+	}
+
 	void realloc(const uint32_t size) override
 	{
 		base<T_Type>::realloc(size);
