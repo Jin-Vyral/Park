@@ -99,7 +99,8 @@ struct Item
 std::vector<Item> _items;
 park::vector<Item*> _v;
 
-static constexpr bool REMOVE_SPECIFIC = true;
+static constexpr bool REMOVE_LOOSE = true;
+static constexpr bool REMOVE_SPECIFIC = !REMOVE_LOOSE;
 
 void TestVector()
 {
@@ -149,7 +150,18 @@ void TestVector()
 		const uint32_t removes = _v.prepare();
 		if(removes != 0)
 		{
-			if constexpr(REMOVE_SPECIFIC)
+			if constexpr(REMOVE_LOOSE)
+			{
+				park::work wrk(NUM_THREADS);
+
+				wrk.run([]()
+				{
+					while(_v.compress());
+				});
+
+				wrk.wait();
+			}
+			else if constexpr(REMOVE_SPECIFIC)
 			{
 				if(removals.size() != removes)
 				{
@@ -163,6 +175,8 @@ void TestVector()
 					for(uint32_t j = start; j < end; ++j)
 						_v.compress(rv[j]);
 				});
+
+				bat.wait();
 			}
 			else
 			{
@@ -171,9 +185,9 @@ void TestVector()
 					for(uint32_t j = start; j < end; ++j)
 						_v.compress(j);
 				});
-			}
 
-			bat.wait();
+				bat.wait();
+			}
 		}
 
 		_v.finalize();
@@ -361,11 +375,23 @@ void TestPool()
 	}
 }
 
+struct MItem
+{
+	MItem(const uint32_t key, const uint32_t val)
+		: _key(key)
+		, _val(val)
+	{
+	}
+
+	uint32_t _key{ 0 };
+	uint32_t _val{ 0 };
+};
+
 int main()
 {
 	//TestDump();
-	//TestVector();
-	TestStack();
+	TestVector();
+	//TestStack();
 	//TestPool();
 
 	return 0;
