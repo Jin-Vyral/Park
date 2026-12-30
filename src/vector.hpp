@@ -1,6 +1,6 @@
 // Park - Parallel Algorithm Resource Kit
 //
-// Protected under Karma License 1.0
+// Licensed under the MIT License (see LICENSE)
 //
 // vector.hpp - compression vector
 
