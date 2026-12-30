@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
 #include <thread>
 #include <vector>
 
@@ -16,6 +18,7 @@ namespace park
 	{
 		batch() = delete;
 		batch(const uint32_t count)
+			: _count(count)
 		{
 			_threads.reserve(count);
 		}
@@ -25,7 +28,10 @@ namespace park
 		{
 			_threads.clear();
 
-			const size_t threads = _threads.capacity();
+			if(_count == 0)
+				return;
+
+			const size_t threads = _count;
 			const size_t block = count / threads;
 			const size_t extra = count % threads;
 			size_t start = 0;
@@ -51,6 +57,7 @@ namespace park
 
 	protected:
 		std::vector<std::thread> _threads;
+		uint32_t _count{ 0 };
 	};
 
 }

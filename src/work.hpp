@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <thread>
 #include <vector>
 
@@ -16,6 +17,7 @@ namespace park
 	{
 		work() = delete;
 		work(const uint32_t count)
+			: _count(count)
 		{
 			_threads.reserve(count);
 		}
@@ -24,8 +26,7 @@ namespace park
 		void run(T_Func&& func)
 		{
 			_threads.clear();
-			const size_t threads = _threads.capacity();
-			for(size_t i = 0; i < threads; ++i)
+			for(uint32_t i = 0; i < _count; ++i)
 				_threads.emplace_back(func);
 		}
 
@@ -40,6 +41,7 @@ namespace park
 
 	protected:
 		std::vector<std::thread> _threads;
+		uint32_t _count{ 0 };
 	};
 
 }
